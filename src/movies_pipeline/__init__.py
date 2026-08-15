@@ -1,0 +1,2 @@
+"""Pipeline medalhão de filmes."""
+

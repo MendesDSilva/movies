@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "movies-medallion"
+version = "0.1.0"
+description = "Pipeline medalhão local de filmes com PySpark e DuckDB"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "duckdb>=1.2,<2",
+  "pyarrow>=18,<22",
+  "pyspark>=3.5,<4.1",
+  "PyYAML>=6,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+movies-pipeline = "movies_pipeline.pipeline:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+

@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: movies-medallion
+Version: 0.1.0
+Summary: Pipeline medalhão local de filmes com PySpark e DuckDB
+Requires-Python: <3.13,>=3.11
+Requires-Dist: duckdb<2,>=1.2
+Requires-Dist: pyarrow<22,>=18
+Requires-Dist: pyspark<4.1,>=3.5
+Requires-Dist: PyYAML<7,>=6
+Provides-Extra: dev
+Requires-Dist: pytest<10,>=8; extra == "dev"

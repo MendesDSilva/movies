@@ -1,0 +1,2 @@
+[console_scripts]
+movies-pipeline = movies_pipeline.pipeline:main

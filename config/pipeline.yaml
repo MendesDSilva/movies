@@ -1,0 +1,15 @@
+data_root: data
+source_file: IMDbMovies.csv
+bronze_path: bronze
+silver_path: silver
+gold_path: gold
+gold_database: projeto_gold.duckdb
+csv:
+  encoding: UTF-8
+  delimiter: ","
+  header: true
+write_mode: overwrite
+spark:
+  app_name: movies-medallion
+  master: "local[*]"
+  shuffle_partitions: 4

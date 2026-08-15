@@ -15,7 +15,7 @@ Há listas separadas por vírgula em géneros, diretores e roteiristas. Duraçã
 `CSV -> Bronze/Parquet -> Silver/Parquet -> validações -> Gold/DuckDB -> Power BI`
 
 - Bronze: PySpark lê o CSV com opções centralizadas no YAML, preserva todas as colunas como texto, adiciona `arquivo_origem` e `data_hora_ingestao` e sobrescreve `data/bronze`.
-- Silver: PySpark lê a Bronze, normaliza nomes e valores, converte tipos, deduplica e sobrescreve `data/silver`.
+- Silver: PySpark lê a Bronze, normaliza nomes e valores, converte tipos, exclui com métrica explícita os registros sem título ou ano, deduplica e sobrescreve `data/silver`.
 - Qualidade: validações críticas bloqueiam a publicação quando o dataset está vazio, a chave é inválida ou duplicada, o schema diverge ou regras de domínio são violadas.
 - Gold: DuckDB lê diretamente os arquivos Parquet Silver e recria atomicamente as tabelas analíticas no arquivo final.
 
@@ -64,6 +64,7 @@ As chaves das dimensões multivaloradas também serão hashes determinísticos d
 Regras críticas:
 
 - dataset Silver não vazio;
+- registros sem título ou ano são excluídos antes da publicação e contabilizados no log;
 - `id_filme` não nulo e único;
 - nenhuma duplicidade pela chave de negócio;
 - tipos publicados iguais ao contrato esperado;
@@ -72,7 +73,7 @@ Regras críticas:
 - duração, contagens e valores monetários não negativos;
 - classificações permanecem abertas aos valores encontrados, sem lista fechada inventada.
 
-Serão registradas contagens de entrada e saída, linhas removidas na deduplicação, nulos por coluna tipada e violações. Uma falha crítica lançará exceção com a regra, a contagem de violações e uma mensagem acionável. Não haverá descarte silencioso nem quarentena, pois o escopo solicitado define falha para violações críticas e não define processo de remediação.
+Serão registradas contagens de entrada e saída, registros excluídos por chave inválida, linhas removidas na deduplicação, nulos por coluna tipada e violações. Uma falha crítica lançará exceção com a regra, a contagem de violações e uma mensagem acionável. A única exclusão aprovada é a de registros sem título ou ano, pois não é possível formar a chave de negócio; não haverá outros descartes silenciosos nem quarentena.
 
 ## Configuração e interfaces
 
@@ -101,4 +102,3 @@ Bronze e Silver usam escrita Spark em modo overwrite. O banco Gold será constru
 - Totais por género repetem métricas de filmes multigénero e não devem ser somados entre géneros.
 - O ano 2027 observado é aceito pela tolerância de cinco anos para títulos futuros.
 - A execução local requer Java compatível com PySpark. No ambiente atualmente inspecionado, Java e as dependências Python ainda não estão instalados; isso será tratado ou reportado na etapa de execução.
-
